@@ -2,7 +2,7 @@
 
 > **Corrected in December 2026.** The masking results in the conference paper and in the first version of this directory are wrong. [CORRECTION.md](CORRECTION.md) says what was wrong and gives the corrected results.
 
-This directory holds the results of the comparison between RAISE, Anchors, SHAP and LIME in more detail than the conference paper. The results of the extended version of the paper, with RAISE-T and stronger versions of the other explainers, are in [extended/](extended/README.md).
+This directory holds the results of the comparison between RAISE, Anchors, SHAP and LIME in more detail than the conference paper. The results of the extended version of the paper, with RAISE-T and a stronger set-up of the other explainers, are in [extended/](extended/README.md).
 
 ## Scope
 
