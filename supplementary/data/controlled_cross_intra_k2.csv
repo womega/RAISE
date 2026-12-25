@@ -1,4 +1,6 @@
-explainer,cross_comprehensiveness,intra_comprehensiveness,delta_comprehensiveness,cross_sufficiency,intra_sufficiency,delta_sufficiency,delta_keep_flip,delta_remove_flip
-RAISE,-0.039,0.064,0.103,-0.388,0.093,0.481,-0.185,0.017
-LIME,-0.036,0.141,0.177,-0.172,-0.007,0.166,-0.099,-0.078
-SHAP,-0.19,0.097,0.286,-0.009,0.101,0.11,-0.005,-0.125
+explainer,cross_comprehensiveness,intra_comprehensiveness,delta_comprehensiveness,cross_sufficiency,intra_sufficiency,delta_sufficiency,delta_keep_flip,delta_remove_flip,cross_answered_percent,intra_answered_percent
+RAISE,0.049,0.133,0.083,0.413,0.264,-0.149,-0.13,0.102,100.0,74.479
+Anchors,0.045,0.028,-0.017,0.52,0.291,-0.229,-0.276,0.005,33.854,16.146
+SHAP,0.419,0.239,-0.18,0.152,0.056,-0.095,-0.104,-0.161,100.0,100.0
+LIME,0.498,0.232,-0.266,0.171,0.077,-0.094,-0.089,-0.255,100.0,100.0
+Random fields,0.056,0.068,0.012,0.381,0.268,-0.113,-0.109,0.031,100.0,100.0

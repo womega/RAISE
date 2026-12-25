@@ -9,6 +9,8 @@ This repository is the reference implementation and supplementary-material home 
 
 The paper evaluates RAISE within a unified comparison protocol for sparse symbolic and dense attribution explainers across transformer-based log anomaly detectors.
 
+> **Correction (December 2026).** The masking results of the paper (comprehensiveness, sufficiency, Keep/Remove Flip, Damage and Fix) are wrong. [supplementary/CORRECTION.md](supplementary/CORRECTION.md) says why and gives the corrected results. The package has repairs as well; see the [changelog](CHANGELOG.md). The extended version of the paper adds RAISE-T, which tests its rules on the detector; its results are in [supplementary/extended](supplementary/extended/README.md).
+
 ## What RAISE provides
 
 RAISE supports:
@@ -21,6 +23,7 @@ RAISE supports:
 - optional one-sided Fisher tests with Holm adjustment;
 - optional bootstrap stability filtering;
 - per-event rule retrieval;
+- tests of the mined rules on the model, and explanations that were checked on the line (`test_rules`, `explain_tested`);
 - projection from symbolic token rules to readable log components; and
 - exportable global rule inventories for auditing and downstream analysis.
 
@@ -134,6 +137,37 @@ explainer = RAISEExplainer(
 print(explainer.explain_event("ERROR service worker failed request", top_k=3))
 ```
 
+## Rules that are tested on the model
+
+A rule can hold for every line and still name a token that the model does not use. If you can ask the model, test the rules on it:
+
+```python
+def confidence(requests):
+    """The model's confidence in its decision for each line, after some words were hidden."""
+    texts = [
+        " ".join(
+            w if (i in shown) == keep else "[MASK]" for i, w in enumerate(token_sequences[line])
+        )
+        for line, shown, keep in requests
+    ]
+    asked = [targets[line] for line, _, _ in requests]
+    # my_model returns the probability of class 1 for each text
+    return [
+        p if decision == 1 else 1 - p for p, decision in zip(my_model(texts), asked, strict=True)
+    ]
+
+
+parts = [list(range(len(words))) for words in token_sequences]  # here, every token is a word
+explainer.test_rules(token_sequences, targets, parts, confidence)
+for rules in explainer.explain_tested(token_sequences, targets, parts, confidence):
+    for rule in rules:
+        print(rule["lhs_items"], rule["effect"], rule["only"], rule["without"])
+```
+
+`targets` should be the decisions of the model, so that no true labels are needed. `effect` is the result of the test on other lines, `only` and `without` are the model's confidence for this line with the named words alone and without them. A runnable version is in `examples/tested_rules.py`.
+
+The rules also explain lines from which they were not mined. If a line holds a new message, its rules may have little effect. `explain_tested(..., search_below=0.25)` then looks for the fields of this line without rules, one after the other, and shows them if they have a larger effect. Such an explanation has no `lhs_items`.
+
 ## Component-level projection
 
 ```python
@@ -172,7 +206,7 @@ src/raise_xai/       installable Python package
 tests/               unit and smoke tests
 examples/            runnable examples
 docs/                method, protocol, reproducibility, and release notes
-supplementary/       extended results omitted from the short paper
+supplementary/       correction to the paper, results of its extended version
 .github/             CI, PyPI release workflow, and Dependabot
 Makefile             local development/CI command entry points
 requirements*.txt    conventional runtime/development dependency mirrors

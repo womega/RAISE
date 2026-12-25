@@ -1,5 +1,7 @@
 # Unified cross-explainer evaluation protocol
 
+This is the protocol of the conference paper. The extended version ranks the fields of SHAP and LIME by how much they support the decision, uses whole fields as the units of SHAP, LIME and Anchors, and mines rules for the decisions of the detector instead of the outcomes; see `supplementary/extended/README.md`.
+
 The RAISE paper treats explainer comparison as a first-class methodological problem because sparse symbolic and dense attribution explainers have structurally different outputs.
 
 ## Two-phase design
@@ -38,6 +40,8 @@ Empty explanations remain outcomes. Two overlap summaries are therefore distinct
 - **shared-output agreement**: computed only when both explainers produce non-empty selections.
 
 ## Faithfulness
+
+The units of every explainer are mapped to the fields of the log line, which are its parts between two spaces. The test then masks whole fields in that line, and the detector reads the result with the tokenizer that it was trained with. Randomly chosen fields go through the same steps as a reference. (The comparison in the conference paper did not follow this for every explainer; see `supplementary/CORRECTION.md`.)
 
 For the original predicted class `j`:
 

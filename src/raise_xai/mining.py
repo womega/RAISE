@@ -1,49 +1,66 @@
 from __future__ import annotations
 
-from collections import Counter
-from collections.abc import Iterable
+from collections import defaultdict
+from collections.abc import Iterable, Iterator
+from itertools import chain, combinations, product
+from math import comb, prod
+
+# How many items an itemset takes from each block: ((block, number), ...)
+Picks = tuple[tuple[int, int], ...]
 
 
-def apriori(
-    transactions: list[set[str]],
-    min_support: float,
-    max_len: int,
-) -> dict[int, dict[frozenset[str], int]]:
-    """Mine frequent itemsets using a compact Apriori implementation."""
-    if not transactions:
-        return {}
-    n = len(transactions)
-    counts = Counter()
-    for transaction in transactions:
-        counts.update(transaction)
-    level = {
-        frozenset((item,)): count for item, count in counts.items() if count / n >= min_support
-    }
-    frequent: dict[int, dict[frozenset[str], int]] = {1: level}
-    k = 2
-    while k <= max_len and frequent.get(k - 1):
-        previous = list(frequent[k - 1])
-        candidates: set[frozenset[str]] = set()
-        for i, left in enumerate(previous):
-            for right in previous[i + 1 :]:
-                union = left | right
-                if len(union) == k and all((union - {item}) in frequent[k - 1] for item in union):
-                    candidates.add(union)
-        candidate_counts = Counter()
-        for transaction in transactions:
-            for candidate in candidates:
-                if candidate.issubset(transaction):
-                    candidate_counts[candidate] += 1
-        level = {
-            itemset: count
-            for itemset, count in candidate_counts.items()
-            if count / n >= min_support
-        }
-        if not level:
-            break
-        frequent[k] = level
-        k += 1
-    return frequent
+def lines_by_item(transactions: list[set[str]]) -> dict[str, int]:
+    """The transactions that contain each item, as the bits of an integer."""
+    lines: dict[str, int] = defaultdict(int)
+    for index, transaction in enumerate(transactions):
+        for item in transaction:
+            lines[item] |= 1 << index
+    return lines
+
+
+class ItemsetGroups:
+    """All frequent itemsets, in groups that can be counted without writing them out.
+
+    Items that occur in exactly the same transactions are interchangeable. They form a block. A
+    group takes a fixed number of items from each of its blocks, so all of its itemsets occur
+    in the same transactions. Log lines repeat many tokens together: a few thousand groups can
+    stand for millions of itemsets.
+    """
+
+    def __init__(self, item_lines: dict[str, int], n: int, min_support: float, max_len: int):
+        blocks: dict[int, list[str]] = defaultdict(list)
+        for item in sorted(item_lines):
+            if item_lines[item].bit_count() / n >= min_support:
+                blocks[item_lines[item]].append(item)
+        self.blocks = list(blocks.values())
+        self.groups: list[tuple[Picks, int]] = []
+
+        def extend(picks: Picks, members: list[tuple[int, int]], left: int) -> None:
+            for index, (block, lines) in enumerate(members):
+                rest = []
+                if left > 1:
+                    for other, other_lines in members[index + 1 :]:
+                        common = lines & other_lines
+                        if common.bit_count() / n >= min_support:
+                            rest.append((other, common))
+                for number in range(1, min(left, len(self.blocks[block])) + 1):
+                    longer = (*picks, (block, number))
+                    self.groups.append((longer, lines))
+                    if rest and left > number:
+                        extend(longer, rest, left - number)
+
+        extend((), list(enumerate(blocks)), max_len)
+
+    def size(self, picks: Picks) -> int:
+        return prod(comb(len(self.blocks[block]), number) for block, number in picks)
+
+    def example(self, picks: Picks) -> list[str]:
+        return [item for block, number in picks for item in self.blocks[block][:number]]
+
+    def itemsets(self, picks: Picks) -> Iterator[tuple[str, ...]]:
+        parts = (combinations(self.blocks[block], number) for block, number in picks)
+        for chosen in product(*parts):
+            yield tuple(sorted(chain.from_iterable(chosen)))
 
 
 def class_base_rate(labels: Iterable[int], cls: int) -> float:
@@ -62,14 +79,20 @@ def rule_metrics(n: int, n_lhs: int, n_rhs: int, n_both: int) -> tuple[float, ..
     return support, confidence, lift, leverage, conviction
 
 
-def fisher_holm(pvalues: list[float]) -> list[float]:
-    """Holm step-down family-wise-error adjustment."""
-    m = len(pvalues)
-    order = sorted(range(m), key=pvalues.__getitem__)
-    adjusted = [0.0] * m
+def holm_by_table(
+    pvalues: dict[tuple[int, int], float],
+    counts: dict[tuple[int, int], int],
+) -> dict[tuple[int, int], float]:
+    """Holm step-down family-wise-error adjustment.
+
+    Rules with the same contingency table have the same p-value, and also the same adjusted
+    p-value. ``counts`` holds the number of rules per table.
+    """
+    left = sum(counts.values())
     previous = 0.0
-    for rank, index in enumerate(order):
-        value = max((m - rank) * pvalues[index], previous)
-        adjusted[index] = min(value, 1.0)
-        previous = adjusted[index]
+    adjusted: dict[tuple[int, int], float] = {}
+    for table in sorted(pvalues, key=pvalues.__getitem__):
+        previous = min(max(left * pvalues[table], previous), 1.0)
+        adjusted[table] = previous
+        left -= counts[table]
     return adjusted

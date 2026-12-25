@@ -10,47 +10,25 @@ def rule_importance_score(rule: dict) -> float:
     return float(rule.get("coverage", 0.0)) * float(rule.get("improvement", 0.0))
 
 
-def sort_rules_by_selector(rules: list[dict], selector: str) -> list[dict]:
+def selector_key(rule: dict, selector: str) -> tuple:
+    """The values by which a selector compares two rules. The larger one is the better one."""
     if selector == "max_improvement":
+        return (rule["improvement"], rule["confidence"], rule["lift"])
+    if selector == "max_mi":
+        return (rule["pmi"], rule["confidence"])
+    if selector == "max_wracc":
+        return (rule.get("wracc", 0.0), rule["confidence"], rule["lift"])
+    if selector == "max_precision":
+        return (rule.get("precision", 0.0), rule.get("coverage", 0.0))
+    if selector == "max_coverage":
+        return (rule.get("coverage", 0.0), rule["confidence"])
+    if selector == "max_f1":
+        return (rule.get("f1", 0.0), rule.get("precision", 0.0), rule.get("recall", 0.0))
+    return (len(rule["lhs_items"]), rule["confidence"], rule["lift"])
 
-        def key(rule):
-            return (rule["improvement"], rule["confidence"], rule["lift"])
 
-    elif selector == "max_mi":
-
-        def key(rule):
-            return (rule["pmi"], rule["confidence"])
-
-    elif selector == "max_wracc":
-
-        def key(rule):
-            return (rule.get("wracc", 0.0), rule["confidence"], rule["lift"])
-
-    elif selector == "max_precision":
-
-        def key(rule):
-            return (rule.get("precision", 0.0), rule.get("coverage", 0.0))
-
-    elif selector == "max_coverage":
-
-        def key(rule):
-            return (rule.get("coverage", 0.0), rule["confidence"])
-
-    elif selector == "max_f1":
-
-        def key(rule):
-            return (
-                rule.get("f1", 0.0),
-                rule.get("precision", 0.0),
-                rule.get("recall", 0.0),
-            )
-
-    else:
-
-        def key(rule):
-            return (len(rule["lhs_items"]), rule["confidence"], rule["lift"])
-
-    return sorted(rules, key=key, reverse=True)
+def sort_rules_by_selector(rules: list[dict], selector: str) -> list[dict]:
+    return sorted(rules, key=lambda rule: selector_key(rule, selector), reverse=True)
 
 
 def concept_of_item(item: str) -> str | None:

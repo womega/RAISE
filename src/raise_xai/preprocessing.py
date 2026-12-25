@@ -116,7 +116,10 @@ def extract_shape_items(raw: str) -> set[str]:
 
 
 class VocabBuilder:
-    """Document-frequency vocabulary used by the symbolic transaction builder."""
+    """Document-frequency vocabulary used by the symbolic transaction builder.
+
+    Tokens occur in ``min_df`` to ``max_df`` of the lines, pairs of adjacent tokens in ``min_df_bigram`` to ``max_df``.
+    """
 
     def __init__(
         self,
@@ -165,7 +168,8 @@ class VocabBuilder:
             df_bigram.update(set(zip(seq, seq[1:], strict=False)))
         scored: list[tuple[tuple[str, str], float]] = []
         for (left, right), count in df_bigram.items():
-            if count / n < self.min_df_bigram:
+            # A pair that occurs in most lines tells their classes apart no better than a single token does.
+            if not self.min_df_bigram <= count / n <= self.max_df:
                 continue
             p_pair = count / n
             p_left = df_unigram.get(left, 0) / n
