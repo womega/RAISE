@@ -62,6 +62,11 @@ def normalize_raise_rule(rule: dict) -> dict:
     return result
 
 
+def _pair_starts(item: str, tokens: list[str]) -> list[int]:
+    """Find a token pair in a line. A token can contain the separator, so compare whole pairs."""
+    return [i for i in range(len(tokens) - 1) if f"ng={tokens[i]}_{tokens[i + 1]}" == item]
+
+
 def readable_lhs_items(
     lhs_items: Iterable[str],
     tokens: list[str] | None,
@@ -94,15 +99,13 @@ def readable_lhs_items(
             ]
             unique = list(dict.fromkeys(matches))
             readable.append(" | ".join(merged[index] for index in unique) if unique else raw)
-        elif item.startswith("ng=") and "_" in item[3:]:
-            left, right = item[3:].split("_", 1)
+        elif item.startswith("ng="):
             span = None
-            for i in range(len(tokens) - 1):
-                if tokens[i] == left and tokens[i + 1] == right:
-                    a, b = token_to_merged[i], token_to_merged[i + 1]
-                    if a is not None and b is not None:
-                        span = merged[a] if a == b else f"{merged[a]} {merged[b]}"
-                        break
+            for i in _pair_starts(item, tokens):
+                a, b = token_to_merged[i], token_to_merged[i + 1]
+                if a is not None and b is not None:
+                    span = merged[a] if a == b else f"{merged[a]} {merged[b]}"
+                    break
             readable.append(span or item[3:].replace("_", " "))
         else:
             readable.append(item)
@@ -141,19 +144,37 @@ def _map_tokens_to_components(tokens: list[str], components: list[str]) -> list[
     return mapping
 
 
-def _lhs_token_indices(lhs_items: Iterable[str], tokens: list[str]) -> set[int]:
+def rule_token_indices(lhs_items: Iterable[str], tokens: list[str]) -> set[int]:
+    """Positions of all tokens of a rule in a line.
+
+    The tokens are compared as they are: ``##s`` inside a word is not the token ``s``. Only an
+    item that is not found this way is compared without subword markers and in lower case.
+    """
     normalized = [_normalized_token(token) for token in tokens]
     touched: set[int] = set()
     for item in map(str, lhs_items):
         if item.startswith("tok="):
-            value = _normalized_token(item[4:])
-            touched.update(i for i, token in enumerate(normalized) if token == value)
-        elif item.startswith("ng=") and "_" in item[3:]:
-            left, right = item[3:].split("_", 1)
-            left, right = _normalized_token(left), _normalized_token(right)
-            for i in range(len(normalized) - 1):
-                if normalized[i] == left and normalized[i + 1] == right:
-                    touched.update((i, i + 1))
+            value = item[4:]
+            found = [i for i, token in enumerate(tokens) if token == value]
+            if not found:
+                value = _normalized_token(value)
+                found = [i for i, token in enumerate(normalized) if token == value]
+            touched.update(found)
+        elif item.startswith("ng="):
+            starts = _pair_starts(item, tokens)
+            if not starts:
+                name = item[3:]
+                pairs = {
+                    (_normalized_token(name[:i]), _normalized_token(name[i + 1 :]))
+                    for i, char in enumerate(name)
+                    if char == "_"
+                }
+                starts = [
+                    i
+                    for i in range(len(normalized) - 1)
+                    if (normalized[i], normalized[i + 1]) in pairs
+                ]
+            touched.update(index for start in starts for index in (start, start + 1))
     return touched
 
 
@@ -185,7 +206,7 @@ def project_raise_rule_to_component_indices(
             if 0 <= index < len(token_to_component)
         }
     else:
-        touched_tokens = _lhs_token_indices(lhs_items, tokens)
+        touched_tokens = rule_token_indices(lhs_items, tokens)
 
     return sorted(
         {

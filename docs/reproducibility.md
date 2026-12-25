@@ -18,7 +18,9 @@ The same cross-selected final indices are routed to the appropriate held-out int
 
 ## Extended material
 
-The supplementary directory retains results that are useful for auditability but were removed from the short paper, including the complete intra-system aggregate profile.
+The supplementary directory holds results that are not in the conference paper, including the complete intra-system comparison. The masking results of the conference paper are wrong; `supplementary/CORRECTION.md` explains the errors and gives the corrected results.
+
+`supplementary/extended/` holds the results of the extended version of the paper. It adds RAISE-T, a version of RAISE that tests its rules on the detector (`test_rules` and `explain_tested` in the package), and compares it with stronger versions of SHAP, LIME and Anchors.
 
 ## Detector dependency
 
@@ -26,4 +28,6 @@ The `raise-xai` package is model-agnostic and does not bundle trained detectors.
 
 ## Randomness
 
-The RAISE class accepts an explicit seed. Bootstrap stability uses a deterministic local pseudo-random generator derived from that seed.
+`RAISEExplainer(seed=...)` fixes the two steps of RAISE that depend on chance: the resamples of the stability filter, and the order of rules with the same score. Shorter rules come first. Rules of the same length come in a random order that depends only on the seed, so the same seed gives the same explanations in every process and on every platform.
+
+Many rules have the same score when only a few lines are available, and another seed can then show other rules for the same line. The corrected comparison averages five runs with the seeds 1 to 5. `test_rules` also draws the lines on which it tests a rule with this seed.

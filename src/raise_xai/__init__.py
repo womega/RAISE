@@ -8,6 +8,7 @@ from .components import (
     project_raise_rule_to_component_indices,
     project_raise_rule_to_components,
     readable_lhs_items,
+    rule_token_indices,
 )
 from .config import validate_raise_cfg
 from .core import RAISEExplainer
@@ -22,4 +23,5 @@ __all__ = [
     "project_raise_rule_to_component_indices",
     "project_raise_rule_to_components",
     "readable_lhs_items",
+    "rule_token_indices",
 ]

@@ -1,0 +1,36 @@
+regime,target_dataset,explainer,lines,comprehensiveness,sufficiency
+Cross,AIT,Anchors,64,0.428,0.183
+Cross,BGL,Anchors,70,0.2537,0.0214
+Cross,Hades,Anchors,104,0.4788,0.1968
+Cross,Hadoop,Anchors,84,0.5596,0.192
+Cross,HDFS,Anchors,80,0.3175,0.0517
+Cross,OpenStack,Anchors,72,0.2715,0.0813
+Cross,Thunderbird,Anchors,125,0.1976,0.1286
+Cross,AIT,RAISE,64,0.3107,0.2201
+Cross,BGL,RAISE,70,0.0707,0.2348
+Cross,Hades,RAISE,104,0.4114,0.2712
+Cross,Hadoop,RAISE,84,0.5591,0.2952
+Cross,HDFS,RAISE,80,0.2077,0.0777
+Cross,OpenStack,RAISE,72,0.1357,0.2419
+Cross,Thunderbird,RAISE,125,0.0955,0.1986
+Cross,AIT,LIME,64,0.3723,0.1966
+Cross,BGL,LIME,70,0.0762,0.381
+Cross,Hades,LIME,104,0.4737,0.1747
+Cross,Hadoop,LIME,84,0.3892,0.2135
+Cross,HDFS,LIME,80,0.3047,0.0667
+Cross,OpenStack,LIME,72,0.4227,0.0318
+Cross,Thunderbird,LIME,125,0.3501,0.1146
+Cross,AIT,Random fields,64,0.1765,0.3054
+Cross,BGL,Random fields,70,0.126,0.194
+Cross,Hades,Random fields,104,0.2023,0.4035
+Cross,Hadoop,Random fields,84,0.2366,0.2419
+Cross,HDFS,Random fields,80,0.0894,0.1447
+Cross,OpenStack,Random fields,72,0.1939,0.243
+Cross,Thunderbird,Random fields,125,0.0743,0.249
+Cross,AIT,SHAP,64,0.3712,0.1865
+Cross,BGL,SHAP,70,0.1485,0.3224
+Cross,Hades,SHAP,104,0.2979,0.281
+Cross,Hadoop,SHAP,84,0.315,0.052
+Cross,HDFS,SHAP,80,0.1423,0.0977
+Cross,OpenStack,SHAP,72,0.3514,0.0506
+Cross,Thunderbird,SHAP,125,0.3531,0.1153

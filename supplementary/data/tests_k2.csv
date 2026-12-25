@@ -1,0 +1,19 @@
+regime,measure,raise_against,mean_difference,systems_raise_higher,systems_raise_lower,p,p_holm
+Cross,Comprehensiveness,LIME,-0.125,1,6,0.0312,0.0938
+Cross,Comprehensiveness,SHAP,-0.101,2,5,0.1094,0.1562
+Cross,Comprehensiveness,Random fields,0.048,5,2,0.0781,0.1562
+Cross,Sufficiency,LIME,0.146,7,0,0.0156,0.0469
+Cross,Sufficiency,SHAP,0.152,7,0,0.0156,0.0469
+Cross,Sufficiency,Random fields,-0.077,1,6,0.0469,0.0469
+Cross,Remove Fix,LIME,-0.053,0,7,0.0156,0.0469
+Cross,Remove Fix,SHAP,-0.049,1,6,0.0469,0.0625
+Cross,Remove Fix,Random fields,0.033,6,1,0.0312,0.0625
+Intra,Comprehensiveness,LIME,-0.234,0,7,0.0156,0.0469
+Intra,Comprehensiveness,SHAP,-0.201,0,7,0.0156,0.0469
+Intra,Comprehensiveness,Random fields,0.044,7,0,0.0156,0.0469
+Intra,Sufficiency,LIME,0.221,7,0,0.0156,0.0469
+Intra,Sufficiency,SHAP,0.21,7,0,0.0156,0.0469
+Intra,Sufficiency,Random fields,-0.071,1,6,0.0312,0.0469
+Intra,Remove Fix,LIME,-0.041,0,6,0.0312,0.0938
+Intra,Remove Fix,SHAP,-0.04,1,5,0.0625,0.125
+Intra,Remove Fix,Random fields,0.006,4,2,0.3125,0.3125

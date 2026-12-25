@@ -1,0 +1,12 @@
+regime,pair,jaccard_all_lines,jaccard_both_explain
+Cross,SHAP–LIME,0.48,0.48
+Cross,Anchors–LIME,0.19,0.39
+Cross,Anchors–SHAP,0.16,0.33
+Cross,RAISE–LIME,0.23,0.24
+Cross,RAISE–SHAP,0.23,0.24
+Cross,RAISE–Anchors,0.11,0.25
+Cross,two random choices,0.19,0.19
+Intra,SHAP–LIME,0.48,0.48
+Intra,RAISE–LIME,0.23,0.27
+Intra,RAISE–SHAP,0.21,0.25
+Intra,two random choices,0.12,0.12
