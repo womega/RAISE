@@ -1,6 +1,6 @@
 # Results of the extended paper
 
-> P. K. Mvula, P. Branco, G.-V. Jourdan, I.-V. Onut and H. L. Viktor. *Which Explanation for Which Alert? Comparing Rule-Based and Attribution Explanations of Log Anomaly Detectors.* Extended version of the conference paper.
+> P. K. Mvula, P. Branco, G.-V. Jourdan, I.-V. Onut and H. L. Viktor. *RAISE-T: Explaining Log Anomaly Detectors with Tested Rules.* Extended version of the conference paper.
 
 The extended paper presents RAISE-T, a version of RAISE that tests its rules on the detector, and compares it with SHAP, LIME, Anchors and RAISE. RAISE-T + search is RAISE-T with a search: if its rules have little effect on a line, it also searches this line field by field. This folder holds the results behind the tables and figures of the paper. The results in the folder above belong to the conference paper. There, SHAP, LIME and Anchors have the set-up of the conference paper, which the extended paper calls the usual set-up. Here, they have the stronger one, which is more faithful.
 
